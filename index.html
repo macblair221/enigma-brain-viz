@@ -44,6 +44,8 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .hero { min-height: calc(100svh - 66px); display: flex; flex-direction: column; align-items: center; padding: 8px 20px 28px; }
 .intro { text-align: center; max-width: 720px; }
 .intro h1 { font-weight: 300; font-size: clamp(34px, 5.2vw, 60px); line-height: 1.04; letter-spacing: -.035em; margin: 6px 0 14px; text-wrap: balance; }
+.intro .byline { color: var(--ink-3); font-size: 13px; letter-spacing: .02em; margin: 0 0 18px; }
+.intro .cond { font-weight: 400; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -.02em; line-height: 1.15; margin: 0 0 8px; min-height: 1.15em; }
 .intro .about { color: var(--ink-2); font-size: 17px; margin: 0 auto; max-width: 52ch; min-height: 2.9em; }
 .stagewrap { position: relative; width: 100%; max-width: 1100px; flex: 1; min-height: 380px; margin: 4px 0 6px; background: radial-gradient(38% 46% at 50% 54%, rgba(120,140,190,.10), transparent 70%); }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; opacity: 0; transition: opacity .9s ease; }
@@ -125,14 +127,16 @@ footer { max-width: 880px; margin: 0 auto; padding: 48px 24px 56px; color: var(-
 </head>
 <body>
 <nav class="top">
-  <div class="mark">Brain Atlas</div>
+  <div class="mark">ENIGMA Brain Explorer</div>
   <a href="#about">How it works</a>
 </nav>
 
 <main>
   <section class="hero" aria-label="Brain explorer">
     <div class="intro">
-      <h1 id="h1">How brain conditions change the brain</h1>
+      <h1 id="h1">ENIGMA Brain Explorer</h1>
+      <p class="byline">By Silas Jude, Rami Abukhater, and Mcallister Blair</p>
+      <h2 class="cond" id="cond"></h2>
       <p class="about" id="about"></p>
     </div>
     <div class="stagewrap" id="wrap">
@@ -200,7 +204,7 @@ footer { max-width: 880px; margin: 0 auto; padding: 48px 24px 56px; color: var(-
     </details>
   </section>
 </main>
-<footer>Built with ENIGMA consortium summary statistics. For learning, not medical advice.</footer>
+<footer>ENIGMA Brain Explorer, by Silas Jude, Rami Abukhater, and Mcallister Blair. Built with ENIGMA consortium summary statistics. For learning, not medical advice.</footer>
 
 <script type="importmap">
 { "imports": {
@@ -467,7 +471,7 @@ function stop() { if (S.idle) { S.idle = false; controls.autoRotate = false; set
 /* ---------- words on the page ---------- */
 function renderText() {
   const c = C[S.view], s = summary(S.view);
-  $('h1').textContent = c.name;
+  $('cond').textContent = c.name;
   $('about').textContent = c.desc;
   let t;
   if (!s.n) t = `In ${esc(c.who)}, no brain area is noticeably different in size. The changes may be too small to see, or in how the brain works instead.`;
