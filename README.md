@@ -6,11 +6,12 @@ Open `index.html` in a browser, or turn on GitHub Pages for this repo (Settings 
 
 ## What it shows
 
-- **The brain:** pick a condition and the brain lights up. Blue areas are smaller than usual in people with that condition, orange areas are bigger, and dark areas show no big difference. Brighter means a bigger difference.
+- **The brain:** pick a condition and the brain lights up. Blue areas are smaller than usual in people with that condition, orange areas are bigger, and dark gray areas show no big difference. A pale color means a small difference and a deep color a big one (the legend under the condition buttons shows the scale).
 - **Point at an area** to see its name, what it helps with, and how much it changed ("a little", "noticeably" or "much" smaller or bigger).
+- **Click an area to zoom in on it.** The camera flies to it, the rest of the brain fades to a ghost (like See inside does), and a panel shows more: how many people the result is based on, the stats, the same area on the other side, and a small chart of how that area changes in every condition (click one to switch). Click another area to jump to it; click empty space, press Escape or hit × to zoom back out.
 - **See inside** shows the deep structures, like the hippocampus and amygdala.
-- **Keyboard:** click or Tab onto the brain, then use the arrow keys to step through the changed areas (biggest change first). Home resets the view, Escape clears. A screen reader reads each area aloud.
-- **Phones:** swipe sideways to turn the brain, swipe up and down to scroll, tap an area to open its details.
+- **Keyboard:** click or Tab onto the brain, then use the arrow keys to step through the changed areas (biggest change first). Enter zooms in on the current area, and the arrows then jump between areas while zoomed in. Escape zooms out or clears, Home resets the view. A screen reader reads each area aloud.
+- **Phones:** swipe sideways to turn the brain, swipe up and down to scroll, tap an area to zoom in on it.
 - **Compare:** a bar chart of how many of the 84 brain areas are different in each condition. Click a bar to see that condition on the brain.
 
 Conditions: 22q11.2 deletion syndrome, ADHD, anorexia, antisocial behavior, autism, bipolar disorder, depression, epilepsy, OCD, Parkinson's disease and schizophrenia.
