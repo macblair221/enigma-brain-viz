@@ -36,21 +36,42 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 999px; }
 a { color: var(--ink); text-underline-offset: 3px; }
 
-.top { display: flex; justify-content: space-between; align-items: center; padding: 22px 32px; }
+.top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: flex-end; align-items: center; padding: 22px 32px; }
 .mark { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; font-weight: 500; }
 .top a { font-size: 13px; color: var(--ink-2); text-decoration: none; }
 .top a:hover { color: var(--ink); }
 
+/* cover: the first screen. One question, then a way down to the brain. */
+.cover { position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; padding: 88px 24px calc(28px + env(safe-area-inset-bottom)); text-align: center; overflow: hidden; isolation: isolate; }
+.cover::before, .cover::after { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 44vmax; height: 44vmax; border-radius: 50%; filter: blur(70px); animation: drift 16s ease-in-out infinite alternate; }
+.cover::before { background: var(--smaller); opacity: .15; translate: -85% -62%; }   /* the two glows are the brain's two colors */
+.cover::after { background: var(--bigger); opacity: .10; translate: -15% -36%; animation-delay: -8s; }
+@keyframes drift { to { transform: translate(3vmax, -2vmax) scale(1.08); } }
+.cover-in { margin: auto 0; max-width: 980px; }
+.cover-in > * { animation: rise 1s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 130ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.cover .title { font-weight: 500; font-size: clamp(20px, 2.5vw, 32px); letter-spacing: .26em; text-transform: uppercase; line-height: 1.2; margin: 0 0 clamp(22px, 3.4vh, 38px); padding-left: .26em; }   /* the project's name */
+.cover .q { font-weight: 300; font-size: clamp(36px, 5.8vw, 78px); line-height: 1.03; letter-spacing: -.045em; margin: 0 auto; max-width: 14ch; text-wrap: balance; }
+.cover .q em { font-style: normal; background: linear-gradient(95deg, #8fbcff, var(--smaller) 30%, #c4a6e8 55%, var(--bigger) 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cover .sub { color: var(--ink-2); font-size: clamp(16px, 1.55vw, 19px); max-width: 48ch; margin: 26px auto 0; text-wrap: pretty; }
+.cover .byline { color: var(--ink-3); font-size: 13px; letter-spacing: .02em; margin: 22px 0 0; }
+.go { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 36px; padding: 6px 14px; border-radius: 16px; color: var(--ink-2); font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; animation: rise 1s cubic-bezier(.2,.7,.2,1) .9s both; }
+.go:hover { color: var(--ink); }
+.go .ring { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); display: grid; place-items: center; transition: border-color .2s, background .2s; }
+.go:hover .ring { border-color: var(--ink); background: rgba(255,255,255,.06); }
+.go svg { animation: bob 1.8s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(4px); } }
+
 /* hero */
-.hero { min-height: calc(100svh - 66px); display: flex; flex-direction: column; align-items: center; padding: 8px 20px 28px; }
+.hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; padding: 22px 20px 28px; }
 .intro { text-align: center; max-width: 720px; }
-.intro h1 { font-weight: 300; font-size: clamp(34px, 5.2vw, 60px); line-height: 1.04; letter-spacing: -.035em; margin: 6px 0 14px; text-wrap: balance; }
-.intro .byline { color: var(--ink-3); font-size: 13px; letter-spacing: .02em; margin: 0 0 18px; }
 .intro .cond { font-weight: 400; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -.02em; line-height: 1.15; margin: 0 0 8px; min-height: 1.15em; }
 .intro .about { color: var(--ink-2); font-size: 17px; margin: 0 auto; max-width: 52ch; min-height: 2.9em; }
-.stagewrap { position: relative; width: 100%; max-width: 1100px; flex: 1; min-height: 380px; margin: 4px 0 6px; background: radial-gradient(38% 46% at 50% 54%, rgba(120,140,190,.10), transparent 70%); }
+.stagewrap { position: relative; width: 100%; max-width: 1100px; flex: 1; min-height: clamp(380px, 52svh, 460px); margin: 4px 0 6px; background: radial-gradient(38% 46% at 50% 54%, rgba(120,140,190,.10), transparent 70%); }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; opacity: 0; transition: opacity .9s ease; }
 #gl.ready { opacity: 1; }
+#gl.assembling { pointer-events: none; }
+#gl.wide { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; }   /* opening animation: the canvas covers the whole screen so pieces can fly in from its edges */
 #gl:focus-visible { outline: 1px solid rgba(255,255,255,.28); outline-offset: -1px; border-radius: 16px; }
 .hint { font-size: 12.5px; color: var(--ink-3); margin: 0 0 14px; min-height: 1.2em; transition: opacity .6s; }
 .hint.gone { opacity: 0; }
@@ -97,7 +118,7 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .xc .tk i { position: absolute; top: 2px; height: 6px; border-radius: 3px; }
 .focus.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }   /* hints there's more below */
 
-.insight { text-align: center; max-width: 640px; font-size: 17px; margin: 0 0 18px; min-height: 4.65em; text-wrap: balance; }   /* reserve 3 lines: no jump when switching */
+.insight { text-align: center; max-width: 640px; font-size: 17px; margin: 0 0 14px; min-height: 4.65em; text-wrap: balance; }   /* reserve 3 lines: no jump when switching */
 .insight b { font-weight: 600; }
 .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 900px; }
 .pill { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); font-size: 14px; transition: background .15s, color .15s, border-color .15s; }
@@ -108,13 +129,18 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .key i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .key .ramp b { display: inline-grid; gap: 3px; }
 .key .ramp b i { width: 64px; height: 5px; border-radius: 3px; }
-.switch { display: inline-flex; align-items: center; gap: 9px; color: var(--ink-2); font-size: 13px; }
-.switch:hover { color: var(--ink); }
-.switch .sw { width: 30px; height: 17px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); position: relative; transition: background .15s; }
-.switch .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--ink-2); transition: transform .18s, background .18s; }
-.switch[aria-pressed="true"] { color: var(--ink); }
-.switch[aria-pressed="true"] .sw { background: var(--ink); }
-.switch[aria-pressed="true"] .sw::after { transform: translateX(13px); background: #050506; }
+/* "See inside" sits between the summary and the condition buttons */
+.inside { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 7px 14px 7px 7px; border-radius: 999px; text-align: left; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.24); transition: border-color .15s, background .15s; }
+.inside:hover { border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.08); }
+.inside .ic { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); color: var(--ink); transition: background .15s, color .15s; }
+.inside b { display: block; font-size: 15px; font-weight: 500; line-height: 1.2; }
+.inside small { display: block; font-size: 12px; color: var(--ink-3); line-height: 1.3; }
+.inside .sw { width: 30px; height: 17px; flex: none; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); position: relative; transition: background .15s; }
+.inside .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--ink-2); transition: transform .18s, background .18s; }
+.inside[aria-pressed="true"] { border-color: rgba(255,255,255,.55); }
+.inside[aria-pressed="true"] .ic { background: var(--ink); color: #050506; }
+.inside[aria-pressed="true"] .sw { background: var(--ink); }
+.inside[aria-pressed="true"] .sw::after { transform: translateX(13px); background: #050506; }
 
 /* chart */
 section.block { max-width: 880px; margin: 0 auto; padding: 96px 24px 24px; }
@@ -149,7 +175,12 @@ footer { max-width: 880px; margin: 0 auto; padding: 48px 24px 56px; color: var(-
   .hint { display: none; }
   .top { padding: 18px 20px; }
   .intro .about, .insight { font-size: 15.5px; }
-  .stagewrap { min-height: 340px; }
+  .stagewrap { min-height: 380px; }
+  .inside { gap: 10px; padding: 6px 12px 6px 6px; }
+  .inside .ic { width: 30px; height: 30px; }
+  .inside b { font-size: 14px; }
+  .inside small { display: none; }
+  .cover { padding-top: 76px; }
   .pill { padding: 7px 13px; font-size: 13.5px; }
   .bar, .axis { grid-template-columns: 112px 1fr 40px; gap: 10px; }
   .facts { grid-template-columns: 1fr; }
@@ -157,20 +188,30 @@ footer { max-width: 880px; margin: 0 auto; padding: 48px 24px 56px; color: var(-
   .stagewrap.focusing { min-height: 640px; }
   .focus { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 60%; transform: translateY(10px); }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <nav class="top">
-  <div class="mark">ENIGMA Brain Explorer</div>
   <a href="#about">How it works</a>
 </nav>
 
+<header class="cover" id="cover">
+  <div class="cover-in">
+    <h1 class="title" id="h1" style="--i:0">ENIGMA Brain Explorer</h1>
+    <p class="q" style="--i:1">Does a disorder change the <em>shape</em> of the brain?</p>
+    <p class="sub" style="--i:2">Tens of thousands of MRI scans across 11 conditions show which parts of the brain end up smaller or bigger, and by how much.</p>
+    <p class="byline" style="--i:3">By Silas Jude, Rami Abukhater, and Mcallister Blair</p>
+  </div>
+  <button class="go" id="go" aria-label="Click to view the brain">
+    <span>Click to view</span>
+    <span class="ring"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v11M4 9.5 9 14.5l5-5"/></svg></span>
+  </button>
+</header>
+
 <main>
-  <section class="hero" aria-label="Brain explorer">
+  <section class="hero" id="explore" aria-label="Brain explorer">
     <div class="intro">
-      <h1 id="h1">ENIGMA Brain Explorer</h1>
-      <p class="byline">By Silas Jude, Rami Abukhater, and Mcallister Blair</p>
       <h2 class="cond" id="cond"></h2>
       <p class="about" id="about"></p>
     </div>
@@ -183,13 +224,17 @@ footer { max-width: 880px; margin: 0 auto; padding: 48px 24px 56px; color: var(-
     </div>
     <p class="hint" id="hint">Drag to turn · Click an area to zoom in · Double-click to reset</p>
     <p class="insight" id="insight" aria-live="polite"></p>
+    <button class="inside" id="inside" aria-pressed="false">
+      <span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.6 2.2"/><circle cx="10" cy="10" r="3.6" fill="currentColor"/></svg></span>
+      <span><b>See inside</b><small>Show the deep structures</small></span>
+      <span class="sw" aria-hidden="true"></span>
+    </button>
     <div class="pills" id="pills" role="group" aria-label="Choose a condition"></div>
     <div class="key">
       <span><i style="background:var(--smaller)"></i>Smaller than usual</span>
       <span><i style="background:var(--bigger)"></i>Bigger than usual</span>
       <span><i style="background:var(--same)"></i>No big difference</span>
       <span class="ramp" id="ramp" aria-label="Lighter color means a small difference, deeper color means a big difference">Small difference<b aria-hidden="true"><i></i><i></i></b>Big difference</span>
-      <button class="switch" id="inside" aria-pressed="false"><span class="sw"></span>See inside</button>
     </div>
   </section>
 
@@ -211,29 +256,6 @@ footer { max-width: 880px; margin: 0 auto; padding: 48px 24px 56px; color: var(-
       <div class="fact"><h3>It's an average</h3><p>Every brain is different. Many people with a condition have brains that look completely typical in these areas.</p></div>
       <div class="fact"><h3>Not a diagnosis</h3><p>You can't tell if someone has a condition by looking at their brain this way. The differences only show up across large groups.</p></div>
     </div>
-    <details>
-      <summary>Prototype Writeup</summary>
-      <p class="small">
-        Our process began with selecting a topic, which we actually came to first by imagining
-        what sort of visualization we would like. We then settled on modelling brain diseases,
-        and found an appropriate dataset. From there, we created our initial exploratory
-        visualizations, then with the help of Claude created a rough prototype of the sort of 3D 
-        visualization we wanted for the final submission, as a proof of concept. We made some 
-        minor changes to this baseline 3D visualization template, then added the data for the 
-        brain measurements for various conditions and created a scale. We then added that 
-        visualization to this webpage with a brief descriptive writeup.
-      </p>
-      <p class="small">
-        We have already succeeded in what we expect to be the most challenging part of 
-        the project, namely processing the data and creating the "template" brain visualization
-        which will be modified for all of the conditions. From here, we will mostly be making
-        smaller changes with how the data are displayed, the text descriptions included in the 
-        viz, likely the way the brain model is displayed, and more. These tweaks will be
-        shorter and simpler than the main build, but mostly done manually. The main focus of
-        the remainder of our process will be the writeup, which we see as needing the most work,
-        and which we intend to do fully by hand, unlike much of the viz code.
-      </p>
-    </details>
     <details>
       <summary>For scientists: methods and sources</summary>
       <p class="small">Values are Cohen's d (case vs control, the toolbox's d_icv column) for cortical thickness in 68 Desikan–Killiany areas and volume in 16 subcortical structures. An area is shown as different when the difference passes FDR correction (q &lt; .05; uncorrected p &lt; .05 where only that was released: Parkinson's, and subcortical results for ADHD and depression) and |d| ≥ 0.2. "A little", "noticeably" and "much" mean |d| of 0.2–0.5, 0.5–0.8 and ≥ 0.8. Some older subcortical results average left and right. Epilepsy is all types combined. Data from the <a href="https://github.com/MICA-MNI/ENIGMA" target="_blank" rel="noopener">ENIGMA Toolbox</a> (Larivière et al., 2021, Nature Methods).</p>
@@ -339,7 +361,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x30303a, 0.6));
 const key = new THREE.DirectionalLight(0xffffff, 1.0); key.position.set(-0.3, 0.7, 1); camera.add(key);
 const rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(0.6, 0.2, -1); camera.add(rim);
 const controls = new OrbitControls(camera, canvas);
-Object.assign(controls, { enableDamping: true, dampingFactor: 0.07, enableZoom: false, enablePan: false, autoRotate: !REDUCED, autoRotateSpeed: 0.6, rotateSpeed: 0.7 });
+Object.assign(controls, { enableDamping: true, dampingFactor: 0.07, enableZoom: false, enablePan: false, autoRotate: false, autoRotateSpeed: 0.6, rotateSpeed: 0.7 });
 canvas.style.touchAction = 'pan-y';   // phones: vertical swipes scroll the page, horizontal swipes turn the brain
 let dirty = true, onScreen = true;     // draw only when something changed, and only while visible
 controls.addEventListener('change', () => { dirty = true; });
@@ -347,6 +369,41 @@ new IntersectionObserver(es => { onScreen = es[0].isIntersecting; if (onScreen) 
 const brain = new THREE.Group(); scene.add(brain);
 const trueColor = m => { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.5;\n float rimF = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.5);\n totalEmissiveRadiance += vec3(0.55, 0.62, 0.78) * rimF * 0.24;'); }; return m; };
 const cortexMat = trueColor(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0 }));
+/* Opening animation: the brain's areas fly in from beyond the left and right edges of the screen and lock together.
+   It all happens on the graphics card: each vertex knows its area's middle (aCen), when its area sets off and two
+   random numbers (aRnd); uT is the clock in seconds. While it plays, the canvas covers the whole screen (see wide()). */
+const introU = { value: REDUCED ? 1e3 : 0 }, sideU = { value: new THREE.Vector3(1, 0, 0) };   // sideU: which way is "right on screen" in the finished view
+const intro = { done: REDUCED, t0: -1, wanted: false, loaded: false, cd: [], wide: false, w: 0, h: 0 };
+{ const base = cortexMat.onBeforeCompile;
+  cortexMat.onBeforeCompile = sh => {
+    base(sh); sh.uniforms.uT = introU; sh.uniforms.uRight = sideU;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute vec3 aCen; attribute vec3 aRnd; uniform float uT; uniform vec3 uRight; varying float vFlash;
+        mat3 rotAxis(vec3 a, float g) { float s = sin(g), c = cos(g), o = 1.0 - c; return mat3(o*a.x*a.x + c, o*a.x*a.y + a.z*s, o*a.z*a.x - a.y*s, o*a.x*a.y - a.z*s, o*a.y*a.y + c, o*a.y*a.z + a.x*s, o*a.z*a.x + a.y*s, o*a.y*a.z - a.x*s, o*a.z*a.z + c); }`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        float iF = (uT - aRnd.x) / 1.9;                                      // each piece takes 1.9 s
+        float iK = pow(1.0 - clamp(iF, 0.0, 1.0), 3.4), iE = 1.0 - iK;       // iK: how much of the trip is left, 1 at the start, 0 once home
+        mat3 iR = rotAxis(normalize(vec3(aRnd.y - 0.5, aRnd.z - 0.5, fract(aRnd.y * 7.31) - 0.5) + 1e-4), iK * (2.0 + 4.0 * aRnd.z));   // each piece tumbles as it comes in
+        objectNormal = iR * objectNormal;
+        vFlash = smoothstep(0.72, 1.0, iF) * (1.0 - smoothstep(1.0, 1.5, iF)) * 0.34;   // and glints as it locks in`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        transformed = aCen + iR * (transformed - aCen) * mix(0.6, 1.0, iE);`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        if (iK > 0.0) {   // slide the whole piece across the screen: it starts past the left or right edge, whichever side it ends up on
+          vec4 hc = projectionMatrix * modelViewMatrix * vec4(aCen, 1.0);
+          vec2 from = vec2((dot(aCen, uRight) < 0.0 ? -1.0 : 1.0) * (1.3 + 0.7 * aRnd.y), (aRnd.z * 2.0 - 1.0) * 0.85);   // in screen units: 1 is the edge
+          gl_Position.xy += (from - hc.xy / hc.w) * iK * gl_Position.w;
+        }`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\n varying float vFlash;')
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb += vec3(0.72, 0.84, 1.0) * vFlash;');
+  };
+}
+// While the brain fades back from see-through to solid, this draws its shape first without any color, so only the
+// nearest surface gets painted. Without it the far side shows through the front until the fade ends.
+const depthMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0, colorWrite: false });
+depthMat.onBeforeCompile = cortexMat.onBeforeCompile;
 const borderMat = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.26 });
 const outlineMat = new THREE.LineBasicMaterial({ color: 0xffffff });
 const cortex = {}, subc = [];
@@ -383,12 +440,23 @@ function buildCortex(p, g, tri, sh) {
   for (let i = 0; i < p.nf * 3; i++) shade[i] = 0.72 + 0.28 * (sh[I[i]] / 255);
   const gn = g.toNonIndexed(), colors = new Float32Array(p.nf * 9);
   gn.setAttribute('color', new THREE.BufferAttribute(colors, 3)); gn.computeBoundsTree();
+  // opening animation: areas on the far side of the brain set off first, the near ones land last
+  const aCen = new Float32Array(p.nf * 9), aRnd = new Float32Array(p.nf * 9), pieces = new Map(), wallC = new THREE.Vector3(), toCam = HOME.clone().normalize(); let wk = 0;
+  for (let f = 0; f < p.nf; f++) if (tri[f] >= NREG) for (let e = 0; e < 3; e++) { const v = I[3 * f + e]; wallC.x += P[3 * v]; wallC.y += P[3 * v + 1]; wallC.z += P[3 * v + 2]; wk++; }
+  if (wk) wallC.divideScalar(wk);
+  for (let f = 0; f < p.nf; f++) {
+    let pc = pieces.get(tri[f]);
+    if (!pc) { const c = tri[f] < NREG ? RG[tri[f]].c.clone().divideScalar(RG[tri[f]].k) : wallC, near = Math.max(0, Math.min(1, 0.5 + c.dot(toCam) / 190)); pc = [c.x, c.y, c.z, 0.95 * near + 0.3 * Math.random(), Math.random(), Math.random()]; pieces.set(tri[f], pc); }
+    for (let k = 0; k < 3; k++) for (let c = 0; c < 3; c++) { aCen[9 * f + 3 * k + c] = pc[c]; aRnd[9 * f + 3 * k + c] = pc[3 + c]; }
+  }
+  gn.setAttribute('aCen', new THREE.BufferAttribute(aCen, 3)); gn.setAttribute('aRnd', new THREE.BufferAttribute(aRnd, 3));
   const mesh = new THREE.Mesh(gn, cortexMat); mesh.userData.tri = tri; brain.add(mesh);
+  const pre = new THREE.Mesh(gn, depthMat); pre.visible = false; brain.add(pre);
   const lp = new Float32Array(border.length * 3);
   for (let i = 0; i < border.length; i++) for (let c = 0; c < 3; c++) lp[3 * i + c] = P[3 * border[i] + c] + N[3 * border[i] + c] * 0.12;
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(lp, 3));
   const lines = new THREE.LineSegments(lg, borderMat); brain.add(lines);
-  cortex[p.name] = { mesh, tri, colors, shade, lines, P, N, I };
+  cortex[p.name] = { mesh, pre, tri, colors, shade, lines, P, N, I };
 }
 function buildSub(p, g) {
   g.computeBoundsTree();
@@ -402,7 +470,7 @@ function buildSub(p, g) {
 /* ---------- paint with a soft cross-fade ---------- */
 const cur = Array.from({ length: NREG }, () => BASE.clone()), from = cur.map(c => c.clone()), to = cur.map(c => c.clone());
 let fade = 1;
-function retarget() { for (let r = 0; r < NREG; r++) { from[r].copy(cur[r]); colorFor(S.view, r, to[r]); } fade = 0; }
+function retarget() { if (!intro.done) return; for (let r = 0; r < NREG; r++) { from[r].copy(cur[r]); colorFor(S.view, r, to[r]); } fade = 0; }   // during the opening animation the colors are driven by stepIntro
 const WHITE = new THREE.Color(1, 1, 1);
 function paint() {
   const lin = cur.map((c, r) => r === S.hover ? c.clone().lerp(WHITE, 0.3) : c);   // THREE.Color is already linear
@@ -436,7 +504,7 @@ function setInside(v) { S.inside = v; $('inside').setAttribute('aria-pressed', S
 // Which parts are solid and which are faded, from the current state. Opacity changes ease in stepLook.
 function applyLook() {
   const f = S.focus, outerF = f >= 0 && f < NCT, deepF = f >= NCT;
-  for (const h in cortex) { cortex[h].lines.visible = !S.inside && f < 0; cortex[h].mesh.renderOrder = 2; }
+  for (const h in cortex) { cortex[h].lines.visible = !S.inside && f < 0 && intro.done; cortex[h].mesh.renderOrder = 2; }
   cortexMat.userData.to = S.inside ? 0.07 : outerF ? 0.13 : 1;
   subc.forEach((m, k) => { if (!m) return; m.visible = S.inside; m.renderOrder = 1; m.material.userData.to = deepF && NCT + k !== f ? 0.14 : 1; });
   updateOutline(); dirty = true;
@@ -444,14 +512,62 @@ function applyLook() {
 function stepLook(dt) {
   for (const m of [cortexMat, ...subc.filter(Boolean).map(s => s.material)]) {
     const to = m.userData.to ?? 1; if (m.opacity === to) continue;
-    m.opacity = REDUCED || Math.abs(to - m.opacity) < 0.006 ? to : m.opacity + (to - m.opacity) * Math.min(1, dt * 9);
+    m.opacity = REDUCED || Math.abs(to - m.opacity) < 0.01 ? to : m.opacity + (to - m.opacity) * Math.min(1, dt * 10);
     const tr = m.opacity < 1; if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr; m.needsUpdate = true; }
     dirty = true;
   }
+  const solidifying = intro.done && (cortexMat.userData.to ?? 1) === 1 && cortexMat.opacity < 1;   // fading back to solid: see depthMat
+  for (const h in cortex) cortex[h].pre.visible = solidifying;
 }
+
+/* ---------- opening animation, the timeline ----------
+   0 to 3.2 s: the areas fly in from the sides of the screen, gray, while the camera swings round and moves in.
+   2.7 to 4.5 s: the condition's colors wash over the brain from front to back. Then the borders fade in and it's ready to use. */
+const UP = new THREE.Vector3(0, 1, 0), tmpC = new THREE.Color();
+function startIntro() {
+  if (intro.done || intro.t0 >= 0 || !intro.loaded || !intro.wanted) return;
+  intro.t0 = performance.now(); wide(true);
+}
+// While the animation plays the canvas is pinned over the whole screen, and the camera is set up so the brain still
+// lands exactly where the stage is on the page, even if the page is scrolling underneath.
+function wide(on) {
+  intro.wide = on; canvas.classList.toggle('wide', on); intro.w = intro.h = 0;
+  if (on) aimWide(); else { size(); applyOffset(); }
+}
+function aimWide() {
+  const W = canvas.clientWidth, H = canvas.clientHeight, st = wrap.getBoundingClientRect(), cv = canvas.getBoundingClientRect();
+  if (W !== intro.w || H !== intro.h) { renderer.setSize(W, H, false); intro.w = W; intro.h = H; }
+  camera.aspect = st.width / Math.max(1, st.height);
+  camera.setViewOffset(st.width, st.height, cv.left - st.left, cv.top - st.top, W, H);   // the stage is the "normal" picture; the canvas shows a bigger window around it
+}
+function stepIntro(now) {
+  if (intro.done) { if (borderMat.opacity < 0.26) { borderMat.opacity = Math.min(0.26, borderMat.opacity + 0.008); dirty = true; } return; }
+  if (intro.t0 < 0) return;
+  const T = (now - intro.t0) / 1000; introU.value = T; dirty = true; aimWide();
+  const e = 1 - Math.pow(1 - Math.min(1, T / 4.2), 3);
+  camera.position.copy(HOME).applyAxisAngle(UP, (1 - e) * -1.3).multiplyScalar(1 + 0.3 * (1 - e));
+  if (T > 2.7) {
+    for (let r = 0; r < NREG; r++) { const t = Math.max(0, Math.min(1, (T - 2.7 - intro.cd[r]) / 0.7)); cur[r].copy(BASE).lerp(colorFor(S.view, r, tmpC), t * t * (3 - 2 * t)); }
+    paint();
+  }
+  if (T > 4.5) finishIntro();
+}
+function finishIntro() {
+  intro.done = true; introU.value = 1e3;
+  for (let r = 0; r < NREG; r++) colorFor(S.view, r, cur[r]);
+  fade = 1; camera.position.copy(HOME); controls.autoRotate = !REDUCED && S.idle;
+  canvas.classList.remove('assembling'); wide(false); borderMat.opacity = 0; applyLook(); paint();
+}
+function replayIntro() {
+  if (REDUCED || !intro.loaded) return;
+  clearFocus(false); setInside(false); fly = null; intro.done = false; intro.wanted = true; intro.t0 = -1; introU.value = 0;
+  cur.forEach(c => c.copy(BASE)); controls.autoRotate = false; canvas.classList.add('assembling'); applyLook(); paint(); startIntro();
+}
+new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); intro.wanted = true; startIntro(); } }, { threshold: 0.5 }).observe(wrap);
 
 /* ---------- camera moves (orbit around a target, which is the middle of the brain unless zoomed in on an area) ---------- */
 const HOME = new THREE.Vector3(-340, 90, -150), ORIGIN = new THREE.Vector3();
+sideU.value.crossVectors(HOME.clone().negate(), new THREE.Vector3(0, 1, 0)).normalize();
 let fly = null;
 function flyTo(dir, dist, target = ORIGIN) {
   const off = camera.position.clone().sub(controls.target), d1 = dir.clone().normalize();
@@ -536,7 +652,7 @@ function stepOffset(dt) {
 }
 function setFocus(r) {
   if (r < 0) return clearFocus();
-  if (r === S.focus || !RG[r].k) return;
+  if (r === S.focus || !RG[r].k || !intro.done) return;
   stop(); dropFocus(); kbList = kbList.length ? kbList : kbOrder(); kbIdx = kbList.indexOf(r);
   S.focus = r;
   const deep = r >= NCT; S.inside = deep; $('inside').setAttribute('aria-pressed', String(deep));
@@ -683,32 +799,71 @@ $('bars').innerHTML = ranked.map(([c, s]) => `<button class="bar" data-id="${c.i
   <span class="n">${esc(c.name)}</span><span class="track"><i style="width:${s.sm / 84 * 100}%;background:var(--smaller)"></i><i style="width:${s.bg / 84 * 100}%;background:var(--bigger)"></i></span><span class="v">${s.n}</span></button>`).join('');
 $('bars').addEventListener('click', ev => { const b = ev.target.closest('.bar'); if (b) setView(b.dataset.id, true); });
 $('inside').addEventListener('click', () => { clearFocus(); setInside(!S.inside); renderText(); });
+
+/* ---------- cover -> brain page: from the opening screen, one scroll down glides to the brain page and stops there.
+   It only works in that direction. Once you're on the brain page, scrolling is free, up or down. ---------- */
+const explore = $('explore'), heroTop = () => Math.round(explore.getBoundingClientRect().top + scrollY);
+let gliding = false, needGap = false, lastWheel = 0, touching = false, lastY = scrollY, goingDown = false, settle = 0;
+function glide(to) {
+  const from = scrollY, t0 = performance.now(), dur = REDUCED ? 0 : 950;
+  if (gliding || Math.abs(to - from) < 1) return;
+  gliding = true;
+  const step = now => {
+    const t = dur ? Math.min(1, (now - t0) / dur) : 1, e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    scrollTo(0, from + (to - from) * e);
+    if (t < 1) requestAnimationFrame(step); else { gliding = false; needGap = true; lastWheel = performance.now(); }
+  };
+  requestAnimationFrame(step);
+}
+addEventListener('wheel', ev => {
+  if (ev.ctrlKey) return;
+  const now = performance.now(), gap = now - lastWheel, dy = ev.deltaY; lastWheel = now;
+  if (gliding) return ev.preventDefault();
+  if (needGap) { if (gap < 160 && dy > 0) return ev.preventDefault(); needGap = false; }   // the tail of the swipe that started the glide: don't let it carry on past the brain page
+  if (dy > 0 && scrollY < heroTop() - 1) { ev.preventDefault(); glide(heroTop()); }
+}, { passive: false });
+// touch, keyboard and scrollbar: if a downward scroll comes to rest part-way down the opening screen, finish the move
+const settleSoon = () => { clearTimeout(settle); settle = setTimeout(() => { const top = heroTop(), y = scrollY; if (touching || gliding || !goingDown || y <= 0 || y >= top - 1) return; glide(top); }, 140); };
+addEventListener('scroll', () => { if (scrollY !== lastY) goingDown = scrollY > lastY; lastY = scrollY; if (!gliding) settleSoon(); }, { passive: true });
+addEventListener('touchstart', () => { touching = true; }, { passive: true });
+for (const t of ['touchend', 'touchcancel']) addEventListener(t, () => { touching = false; settleSoon(); }, { passive: true });
+$('go').addEventListener('click', () => glide(heroTop()));
 $('refs').innerHTML = COND.map(c => { const d = RAW[c.id]; return `<span>${esc(c.name)}</span><div><a href="${d.urlCort}" target="_blank" rel="noopener">${esc(d.refCort)}</a>${d.refSub !== d.refCort ? `; <a href="${d.urlSub}" target="_blank" rel="noopener">${esc(d.refSub)}</a>` : ''}</div>`; }).join('');
 
 /* ---------- loop ---------- */
-function size() { if (!renderer) return; const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h, false); dirty = true; camera.aspect = w / Math.max(1, h); camera.zoom = Math.min(1.15, (w / h) * (w < 720 ? 0.9 : 0.72)); camera.updateProjectionMatrix(); aimOffset(); applyOffset(); if (S.focus >= 0) moreHint(); }
+// Zoom so a ball holding the whole brain fits the stage: then no edge is cut off, whichever way it's turned.
+let brainR = 90;   // farthest point of the brain from its middle, in mm; measured once the mesh loads
+function size() {
+  if (!renderer) return; const w = wrap.clientWidth, h = wrap.clientHeight; if (!intro.wide) renderer.setSize(w, h, false); dirty = true; camera.aspect = w / Math.max(1, h);
+  const d = HOME.length(), fit = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.sqrt(d * d - brainR * brainR) / (brainR * 1.05);   // 1.05: a little breathing room
+  camera.zoom = fit * Math.min(1, camera.aspect); camera.updateProjectionMatrix(); aimOffset(); applyOffset(); if (S.focus >= 0) moreHint();
+}
 new ResizeObserver(size).observe(wrap);
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!onScreen && intro.wide) finishIntro();
   if (onScreen) {
     if (stepFade(dt)) paint();
-    stepLook(dt); stepOffset(dt); stepFly(dt); controls.update(); handleHover();
+    stepIntro(now); stepLook(dt); stepOffset(dt); stepFly(dt); controls.update(); handleHover();
     if (dirty) { renderer.render(scene, camera); dirty = false; }
   }
   requestAnimationFrame(loop);   // browsers pause this in background tabs
 }
 (async () => {
   renderText();
-  const noBrain = msg => { $('loading').textContent = msg; $('hint').remove(); canvas.removeAttribute('tabindex'); };
+  const noBrain = msg => { $('loading').textContent = msg; $('hint').remove(); $('inside').style.display = 'none'; canvas.removeAttribute('tabindex'); };
   if (!renderer) return noBrain('Your browser can\u2019t show the 3D brain, but the chart below works.');
   try { await loadMesh(); } catch (err) { return noBrain('The 3D brain couldn\u2019t load in this browser, but the chart below works.'); }
   $('loading').remove();
+  let r2 = 0; for (const h in cortex) { const P = cortex[h].P; for (let i = 0; i < P.length; i += 3) r2 = Math.max(r2, P[i] * P[i] + P[i + 1] * P[i + 1] + P[i + 2] * P[i + 2]); }
+  if (r2) brainR = Math.sqrt(r2);
   camera.position.copy(HOME);
-  for (let r = 0; r < NREG; r++) colorFor(S.view, r, cur[r]);
-  paint(); size(); requestAnimationFrame(loop);
+  intro.cd = RG.map(G => G.k ? Math.max(0, Math.min(1, G.c.z / G.k / 170 + 0.5)) * 1.05 : 0.5);   // front areas take their color first
+  if (intro.done) for (let r = 0; r < NREG; r++) colorFor(S.view, r, cur[r]); else canvas.classList.add('assembling');
+  applyLook(); paint(); size(); intro.loaded = true; startIntro(); requestAnimationFrame(loop);
   requestAnimationFrame(() => canvas.classList.add('ready'));
-  window.__app = { S, setView, setInside, setFocus, clearFocus, controls, pick, camera, renderer, frames: () => renderer.info.render.frame };
+  window.__app = { intro, replayIntro, cortexMat, S, setView, setInside, setFocus, clearFocus, controls, pick, camera, renderer, frames: () => renderer.info.render.frame };
 })();
 </script>
 </body>
